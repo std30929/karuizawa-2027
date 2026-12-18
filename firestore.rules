@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 所有資料都放在 trips/<由分享密碼算出的代碼>/ 底下。
+    // 不知道密碼的人算不出代碼，也無法列出 trips 底下有哪些手冊。
+    match /trips/{trip}/{document=**} {
+      allow read, write: if true;
+    }
+  }
+}
