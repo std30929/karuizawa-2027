@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-512.png"><meta name="apple-mobile-web-app-title" content="輕井澤 2027"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#DCE6E4"><style>:root{color-scheme:light;box-sizing:border-box}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
 
 <title>輕井澤 2027 旅行手冊</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -413,6 +413,9 @@ details.mini>p{margin-top:8px}
 .subnav a[aria-current]{background:var(--card);color:var(--ink);box-shadow:0 1px 6px rgba(31,51,64,.12)}
 .hgear{position:absolute;top:0;right:0}
 .srow.dim{opacity:.45}
+.fx{display:flex;align-items:center;gap:8px;margin:6px 0 2px;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.fx span{display:flex;flex-direction:column;line-height:1.15}.fx em{font-style:normal;font-size:11px;font-weight:600;color:var(--muted)}
+.fx i{font-style:normal;color:var(--accent);align-self:flex-end;padding-bottom:1px}
 /* floating tab bar */
 .tabs{left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));padding:0;border:0;background:none;backdrop-filter:none}
 .tabs ul{max-width:520px;display:flex;background:var(--card);border-radius:26px;padding:8px;gap:2px;box-shadow:0 16px 34px -12px var(--shadow)}
@@ -1173,12 +1176,14 @@ const segHtml=(cur,attr,opts)=>`<div class="seg" role="group">${opts.map(([k,l])
 const FM=[['mine','我的（含共同）'],['shared','只看共同'],['all','全部成員']];
 const chipsHtml=()=>DAYS.map((d,i)=>`<button type="button" role="tab" class="day-chip" data-day="${i}" aria-selected="${i===curDay}"><span class="d">${d.md}</span><span class="w">週${d.wd}</span><span class="mk ${d.lv||''}"></span></button>`).join('');
 function tagOf(t){return TAGS[t]?t:'free';}
+function fxTxt(it){return it.dep&&it.arr?(it.fx==='t'?'發車 ':'起飛 ')+it.dep+' → '+(it.fx==='t'?'抵達 ':'落地 ')+it.arr:'';}
+function fxHtml(it){if(!(it.dep&&it.arr))return '';const t=it.fx==='t';return `<div class="fx"><span><em>${t?'發車':'起飛'}</em>${esc(it.dep)}</span><i>→</i><span><em>${t?'抵達':'落地'}</em>${esc(it.arr)}</span></div>`;}
 function liHtml(it,idx,list,withActs){
   const w=it.who||[],loc=LOCS[it.loc],tg=tagOf(it.type);
   const mv=AUTO?list.filter(x=>tkey(x)==null):list,mi=mv.indexOf(it);
   const who=(it.area==='tw'?'<span class="chip">台灣</span>':'')+(w.length?w.map(id=>`<span class="chip${id===ME?' me':''}">${esc(nameOf(id))}</span>`).join(''):'<span class="chip">全員</span>');
   const pl=(it.place||'').trim();
-  return `<li data-id="${esc(it.id)}"><div class="t">${esc(it.time||'')}</div><div class="evc"><i class="ti ${tg}">${svgi(TIC[tg],18)}</i><div class="eb"><span class="chips">${who}</span><h4>${esc(it.title)}</h4>${it.note?`<p>${esc(it.note)}</p>`:''}${loc?`<a class="map" href="${mapUrl(loc.q)}" target="_blank" rel="noopener">${esc(loc.n)} · 地圖導航</a>`:''}${pl?`<a class="map" href="${navUrl(pl)}" target="_blank" rel="noopener">${esc(pl)} · Google 導航</a>`:''}${withActs?`<div class="acts wr">${AUTO&&tkey(it)!=null?'':`<button type="button" data-act="up" aria-label="上移"${mi<=0?' disabled':''}>↑</button><button type="button" data-act="down" aria-label="下移"${mi>=mv.length-1?' disabled':''}>↓</button>`}<button type="button" data-act="copy">複製</button><button type="button" data-act="edit">編輯</button><button type="button" data-act="del">刪除</button></div>`:''}</div></div></li>`;
+  return `<li data-id="${esc(it.id)}"><div class="t">${esc(it.time||'')}</div><div class="evc"><i class="ti ${tg}">${svgi(TIC[tg],18)}</i><div class="eb"><span class="chips">${who}</span><h4>${esc(it.title)}</h4>${fxHtml(it)}${it.note?`<p>${esc(it.note)}</p>`:''}${loc?`<a class="map" href="${mapUrl(loc.q)}" target="_blank" rel="noopener">${esc(loc.n)} · 地圖導航</a>`:''}${pl?`<a class="map" href="${navUrl(pl)}" target="_blank" rel="noopener">${esc(pl)} · Google 導航</a>`:''}${withActs?`<div class="acts wr">${AUTO&&tkey(it)!=null?'':`<button type="button" data-act="up" aria-label="上移"${mi<=0?' disabled':''}>↑</button><button type="button" data-act="down" aria-label="下移"${mi>=mv.length-1?' disabled':''}>↓</button>`}<button type="button" data-act="copy">複製</button><button type="button" data-act="edit">編輯</button><button type="button" data-act="del">刪除</button></div>`:''}</div></div></li>`;
 }
 
 /* ---------- tax refund (data from public blogs, Nov-Dec 2026; receipt wins) ---------- */
@@ -1403,7 +1408,7 @@ function renderHome(){
   $('todayMore').innerHTML='完整行程'+svgi('chev',14);$('todayMore').dataset.goto=d;
   const list=dayItems(d).filter(visible).slice(0,5);
   $('todayCard').innerHTML=list.length?list.map(it=>{
-    const tg=tagOf(it.type),loc=LOCS[it.loc],sub=(it.place||'').trim()||(loc?loc.n:'')||TAGS[tg];
+    const tg=tagOf(it.type),loc=LOCS[it.loc],sub=fxTxt(it)||(it.place||'').trim()||(loc?loc.n:'')||TAGS[tg];
     return `<div class="hrow"><div class="tm">${esc(it.time||'—')}</div><a class="ev" href="#itinerary" data-goto="${d}"><i class="ti ${tg}">${svgi(TIC[tg],20)}</i><div><b>${esc(it.title)}</b><span>${esc(sub)}</span></div></a></div>`;
   }).join(''):`<p class="empty">${IT.length?'這一天沒有符合的行程。':'行程資料還沒有載入。'}</p>`;
   const tot=CK.length||ckKeys().length,done=(CK.length?CK.map(x=>x.id):ckKeys()).filter(k=>CL[k]).length;
